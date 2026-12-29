@@ -8,8 +8,9 @@ import dask.array as da
 import numpy as np
 import pytest
 import xarray as xr
-from pyninjotiff.ninjotiff import save
+from pyninjotiff.ninjotiff import ninjo_nav_parameters, save
 from pyninjotiff.tifffile import TiffFile
+from pyresample.geometry import AreaDefinition
 from trollimage.xrimage import XRImage
 
 TIME = datetime.datetime.utcnow()
@@ -56,6 +57,21 @@ class FakeArea(object):
 STEREOGRAPHIC_AREA = FakeArea({'ellps': 'WGS84', 'lat_0': 90.0, 'lat_ts': 60.0, 'lon_0': 0.0, 'proj': 'stere'},
                               (-1000000.0, -4500000.0, 2072000.0, -1428000.0),
                               1024, 1024)
+
+
+@pytest.mark.parametrize("proj_id", [None, "europe"])
+def test_geographic_navigation(proj_id):
+    """A geographic grid does not need a NinJo code in its projection ID."""
+    area = AreaDefinition("europe", "Europe", proj_id, "EPSG:4326",
+                          80, 20, (-20, 35, 20, 55))
+    options = {}
+    ninjo_nav_parameters(options, area)
+
+    assert options["projection"] == "PLAT"
+    assert options["pixel_xres"] == pytest.approx(0.5)
+    assert options["pixel_yres"] == pytest.approx(1.0)
+    assert options["origin_lon"] == pytest.approx(-20)
+    assert options["origin_lat"] == pytest.approx(55)
 
 
 def test_write_bw():
