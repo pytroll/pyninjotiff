@@ -239,7 +239,7 @@ def _get_physic_value(physic_unit):
 def _get_projection_name(area_def):
     # return Ninjo's projection name.
     proj_name = area_def.proj_dict['proj']
-    if proj_name in ('eqc',):
+    if proj_name in ('eqc', 'longlat', 'latlong', 'lonlat', 'latlon'):
         return 'PLAT'
     if proj_name in ('merc',):
         return 'MERC'
